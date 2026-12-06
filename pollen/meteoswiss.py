@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import io
+import time
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -20,7 +21,7 @@ from pollen.series import DailyCount, PollenSeries
 from pollen.taxa import Taxon
 
 BASE_URL = "https://data.geo.admin.ch/ch.meteoschweiz.ogd-pollen"
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CACHE_DIR = PROJECT_ROOT / "data" / "raw" / "meteoswiss"
 ENCODING = "latin-1"  # MeteoSwiss CSVs are Latin-1 encoded and semicolon separated.
 
@@ -36,9 +37,15 @@ class Station:
     since: date
 
 
-def _download(url: str, dest: Path, refresh: bool = False) -> Path:
-    """Download ``url`` to ``dest`` unless it is already cached."""
-    if dest.exists() and not refresh:
+def _download(url: str, dest: Path, refresh: bool = False, max_age_hours: float | None = None) -> Path:
+    """Download ``url`` to ``dest`` unless a cached copy exists and is fresh enough.
+
+    ``max_age_hours`` re-downloads a cached file older than that (None means never expires).
+    """
+    fresh = dest.exists() and (
+        max_age_hours is None or time.time() - dest.stat().st_mtime < max_age_hours * 3600
+    )
+    if fresh and not refresh:
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     resp = requests.get(url, timeout=60)
@@ -88,16 +95,29 @@ def parse_daily(text: str) -> dict[Taxon, list[DailyCount]]:
     return out
 
 
+def find_station(code: str) -> Station:
+    """Look up one station by its code (case-insensitive), e.g. ``"PBE"`` for Bern."""
+    code = code.strip().upper()
+    for s in load_stations():
+        if s.code == code:
+            return s
+    valid = ", ".join(s.code for s in load_stations())
+    raise ValueError(f"Unknown station {code!r}. Choose one of: {valid}")
+
+
 def load_station_daily(code: str, refresh: bool = False) -> dict[Taxon, PollenSeries]:
     """Load every measured day (historical file plus the current year) for one station.
 
-    ``refresh`` re-downloads the current-year file, which MeteoSwiss updates daily.
+    The current-year file is updated daily by MeteoSwiss, so a cached copy older than
+    12 hours is re-downloaded; ``refresh`` forces that download.
     """
     code = code.strip().lower()
     merged: dict[Taxon, dict[date, int]] = {t: {} for t in Taxon}
     for part in ("historical", "recent"):
         name = f"ogd-pollen_{code}_d_{part}.csv"
-        path = _download(f"{BASE_URL}/{code}/{name}", CACHE_DIR / name, refresh and part == "recent")
+        recent = part == "recent"
+        path = _download(f"{BASE_URL}/{code}/{name}", CACHE_DIR / name,
+                         refresh=refresh and recent, max_age_hours=12 if recent else None)
         for taxon, recs in parse_daily(path.read_text(encoding=ENCODING)).items():
             for rec in recs:
                 merged[taxon][rec.day] = rec.count  # recent overrides historical on overlap

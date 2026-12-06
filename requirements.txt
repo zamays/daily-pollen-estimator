@@ -1,5 +1,5 @@
 numpy
 pandas
 requests
-matplotlib
+streamlit
 pytest

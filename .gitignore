@@ -10,15 +10,12 @@ __pycache__/
 venv/
 .env
 
-# Data — the full Deep Blue dataset is ~1 TB; never commit raw or processed data.
+# Downloaded data is fetched by the code on first use; never commit it.
 data/raw/*
-data/processed/*
 !data/raw/.gitkeep
-!data/processed/.gitkeep
-*.nc
-*.nc4
-*.h5
-*.parquet
+
+# Local tool settings
+.claude/
 
 # OS / editors
 .DS_Store

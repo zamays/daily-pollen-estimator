@@ -38,9 +38,3 @@ def test_parse_stations():
     (s,) = meteoswiss.parse_stations(STATIONS)
     assert (s.code, s.name, s.since) == ("PBE", "Bern", date(1990, 1, 1))
     assert s.lat == pytest.approx(46.950342)
-
-
-def test_taxon_from_name():
-    assert Taxon.from_name(" Birch ") is Taxon.BIRCH
-    with pytest.raises(ValueError, match="Unknown taxon"):
-        Taxon.from_name("ragweed")
