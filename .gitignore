@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment
+.venv/
+venv/
+.env
+
+# Data — the full Deep Blue dataset is ~1 TB; never commit raw or processed data.
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.nc
+*.nc4
+*.h5
+*.parquet
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
