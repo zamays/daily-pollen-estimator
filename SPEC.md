@@ -101,7 +101,8 @@ start/end would scan every stored day, and worst days would sort the whole range
   sums a 7-day window in each of 18 training years for every day of 3 test years: about
   20,000 range queries. The recent-counts model feature adds one more window per day. On a
   36-year daily record (13,000 days), `benchmarks/range_queries.py` measures this workload at
-  **0.008 s with prefix sums versus about 5.8 s with a dictionary scan (about 770× slower)**.
+  **about 0.008 s with prefix sums versus about 5.8 s with a dictionary scan (roughly
+  800× slower; the exact ratio varies a little between runs)**.
 - **Where the dictionary wins:** on small inputs, such as one season of about 250 days queried
   a handful of times, both are instant. Single-day lookups are O(1) for the dictionary versus
   O(log n), and adding a day in the middle is O(1) for the dictionary but means rebuilding the
