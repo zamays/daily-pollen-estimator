@@ -24,3 +24,7 @@ data/processed/*
 .DS_Store
 .vscode/
 .idea/
+
+# Course handouts and local check-in drafts (not part of the project)
+capstone_*.pdf
+checkin/

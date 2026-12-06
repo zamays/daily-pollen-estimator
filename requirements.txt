@@ -1,9 +1,5 @@
 numpy
 pandas
-xarray
-netCDF4
-matplotlib
-scikit-learn
 requests
-jupyter
+matplotlib
 pytest
